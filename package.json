@@ -1,0 +1,9 @@
+{
+  "name": "munafa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Munafa — reorder & markdown copilot for small perishable-goods retailers. TakeOver'26 hackathon submission.",
+  "engines": {
+    "node": ">=18"
+  }
+}

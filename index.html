@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Munafa — the kirana counter copilot</title>
+<meta name="description" content="Munafa tells small shop owners exactly what to reorder and what to mark down — before perishable stock spoils. The math runs on your phone; only the advice needs internet." />
+<meta name="theme-color" content="#0D3123" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230D3123'/%3E%3Ctext x='16' y='23' font-size='18' text-anchor='middle' fill='%23EFA51E' font-family='serif' font-weight='bold'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Anek+Latin:wght@400;500;600;700&family=Anek+Devanagari:wght@400;500;600;700&family=Anek+Telugu:wght@400;500;600&family=Anek+Tamil:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.7/gsap.min.js" defer></script>
+</head>
+<body>
+<div class="page">
+
+  <header class="board">
+    <div class="board-frame">
+      <div class="brand">
+        <span class="brand-hi" aria-hidden="true">मुनाफ़ा</span>
+        <h1>Munafa</h1>
+      </div>
+      <p class="tagline" data-i18n="tagline"></p>
+    </div>
+  </header>
+
+  <div class="counter">
+    <div class="lang-switch" role="group" aria-label="Language · भाषा · భాష · மொழி">
+      <button class="lang-btn" type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button class="lang-btn" type="button" data-lang="hi" aria-pressed="false" lang="hi">हिं</button>
+      <button class="lang-btn" type="button" data-lang="te" aria-pressed="false" lang="te">తె</button>
+      <button class="lang-btn" type="button" data-lang="ta" aria-pressed="false" lang="ta">த</button>
+    </div>
+    <button class="btn btn-ghost act-btn" id="actBtn" type="button">
+      <svg class="pico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V20l-2.4-1.6-1.8 1.4-1.8-1.4-1.8 1.4-1.8-1.4L6 20V4.5a1 1 0 0 1 1-1z"/><path d="M9.5 8.5h5M9.5 12h3.5"/></svg>
+      <span data-i18n="activity"></span>
+      <span class="act-badge" id="actBadge" hidden>0</span>
+    </button>
+    <button class="btn btn-solid" id="addBtn" type="button">
+      <span aria-hidden="true">+</span>&nbsp;<span data-i18n="addStock"></span>
+    </button>
+  </div>
+
+  <main id="main">
+    <section class="summary" aria-label="Summary">
+      <button class="stat stat-md" type="button" data-filter="md" aria-pressed="false">
+        <div class="stat-num" id="sumMarkdown">0</div>
+        <div class="stat-label" data-i18n="sumMarkdown"></div>
+      </button>
+      <button class="stat stat-ro" type="button" data-filter="ro" aria-pressed="false">
+        <div class="stat-num" id="sumReorder">0</div>
+        <div class="stat-label" data-i18n="sumReorder"></div>
+      </button>
+      <button class="stat stat-risk" type="button" data-filter="risk" aria-pressed="false">
+        <div class="stat-num" id="sumRisk">₹0</div>
+        <div class="stat-label" data-i18n="sumRisk"></div>
+      </button>
+    </section>
+
+    <div class="chips" id="chips" role="group" aria-label="Category"></div>
+
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <footer class="foot">
+    <span data-i18n="footer"></span>
+    <button class="link" id="resetBtn" type="button" data-i18n="reset"></button>
+  </footer>
+
+</div>
+
+<button class="fab" id="fabBtn" type="button" aria-label="Add stock">+</button>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheetTitle">
+  <form id="stockForm" novalidate>
+    <div class="sheet-head">
+      <h2 id="sheetTitle"></h2>
+      <button class="icon-btn" type="button" id="closeSheet" aria-label="Close">×</button>
+    </div>
+
+    <label class="field span2">
+      <span data-i18n="fName"></span>
+      <input name="name" class="input-text" required maxlength="40" autocomplete="off" autofocus />
+    </label>
+
+    <label class="field span2">
+      <span data-i18n="fCategory"></span>
+      <select name="category" id="catSelect"></select>
+    </label>
+
+    <label class="field">
+      <span data-i18n="fCost"></span>
+      <input name="unitCost" inputmode="decimal" autocomplete="off" required />
+    </label>
+    <label class="field">
+      <span data-i18n="fPrice"></span>
+      <input name="sellPrice" inputmode="decimal" autocomplete="off" required />
+    </label>
+    <label class="field">
+      <span data-i18n="fStock"></span>
+      <input name="currentStock" inputmode="numeric" autocomplete="off" required />
+    </label>
+    <label class="field">
+      <span data-i18n="fExpiry"></span>
+      <input name="daysToExpiry" inputmode="numeric" autocomplete="off" required />
+    </label>
+    <label class="field">
+      <span data-i18n="fLead"></span>
+      <input name="leadTimeDays" inputmode="numeric" autocomplete="off" placeholder="1" />
+    </label>
+    <label class="field span2">
+      <span data-i18n="fSales"></span>
+      <input name="salesHistory" inputmode="numeric" autocomplete="off" placeholder="12, 15, 9, 14, 18" required />
+      <small data-i18n="fSalesHint"></small>
+    </label>
+
+    <p class="form-error" id="formError" hidden></p>
+
+    <div class="sheet-actions">
+      <button class="link danger" type="button" id="deleteBtn" hidden></button>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" type="button" id="cancelBtn"></button>
+      <button class="btn btn-solid" type="submit" id="saveBtn"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="drawer" id="drawer" aria-labelledby="drawerTitle">
+  <div class="drawer-inner">
+    <div class="sheet-head">
+      <h2 id="drawerTitle"></h2>
+      <button class="icon-btn" type="button" id="closeDrawer" aria-label="Close">×</button>
+    </div>
+    <p class="drawer-caption" data-i18n="actCaption"></p>
+    <div class="drawer-sum" aria-label="Today">
+      <div class="mini-stat mini-md">
+        <div class="mini-num" id="sumMdToday">₹0</div>
+        <div class="mini-label" data-i18n="sumMdTodayL"></div>
+      </div>
+      <div class="mini-stat mini-ro">
+        <div class="mini-num" id="sumOrderToday">0</div>
+        <div class="mini-label" data-i18n="sumOrderTodayL"></div>
+      </div>
+    </div>
+    <button class="btn btn-solid share-btn" id="shareBtn" type="button" hidden>
+      <svg class="pico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5 19 10l-5.5 5.5"/><path d="M19 10h-8.5A5.5 5.5 0 0 0 5 15.5v3"/></svg>
+      <span id="shareBtnLabel" data-i18n="shareBtn"></span>
+    </button>
+    <p class="share-note" id="shareNote" aria-live="polite" hidden></p>
+    <ul class="act-list" id="actList"></ul>
+    <button class="link" id="clearLog" type="button" data-i18n="actClear" hidden></button>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js" defer></script>
+</body>
+</html>
